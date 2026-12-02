@@ -314,6 +314,13 @@ const html = `${head(s.title, s.description)}
   </div>
 </dialog>
 
+<dialog id="play" aria-labelledby="play-t">
+  <button class="close" type="button" aria-label="닫기">${svg('close')}</button>
+  <h3 id="play-t"></h3>
+  <iframe title="영상 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  <p class="hint"><a target="_blank" rel="noopener">원본 사이트에서 보기</a></p>
+</dialog>
+
 <script>
 ${common}// 작업 카드(PC): 썸네일·제목·설명·도구·참여도를 줄마다 맞추고, 각 줄 높이는 보이는 카드 중 가장 긴 것에 맞춤
 const index = document.querySelector('#works .index'), pc = matchMedia('(min-width: 900px)');
@@ -378,6 +385,28 @@ track.addEventListener('scroll', count, { passive: true });
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 deck.querySelectorAll('.deck__btn').forEach(x => x.onclick = () => track.scrollBy({ left: x.dataset.step * track.clientWidth, behavior: still.matches ? 'auto' : 'smooth' }));
 dlg.onclick = e => { if (e.target === dlg) dlg.close(); }; // 바깥 클릭 시 닫기
+
+// 영상 링크는 새 탭 대신 페이지 안 플레이어로 엶. 채널 주소(@...)처럼 바꿀 수 없는 링크는 그대로 이동
+const play = document.getElementById('play'), frame = play.querySelector('iframe');
+const embed = h => { // 템플릿 문자열 안이라 정규식 대신 URL로 나눔(백슬래시가 빌드 때 사라짐)
+  const u = new URL(h), p = u.pathname.split('/'), yt = 'https://www.youtube-nocookie.com/embed/', end = 'autoplay=1&rel=0';
+  const id = u.hostname === 'youtu.be' ? p[1] : u.hostname.endsWith('youtube.com') && (p[1] === 'watch' ? u.searchParams.get('v') : p[1] === 'shorts' && p[2]);
+  if (id) return yt + id + '?' + end;
+  if (u.hostname.endsWith('youtube.com') && p[1] === 'playlist') return yt + 'videoseries?list=' + u.searchParams.get('list') + '&' + end;
+  if (u.hostname === 'drive.google.com' && p[1] === 'file') return 'https://drive.google.com/file/d/' + p[3] + '/preview';
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="http"]'), src = a && embed(a.href); if (!src) return;
+  e.preventDefault();
+  play.querySelector('h3').textContent = (a.closest('.card')?.querySelector('h3')?.textContent || a.firstChild?.textContent || '').trim() // 카드 버튼은 카드 제목, 목록 항목은 항목 이름;
+  play.classList.toggle('tall', a.href.includes('/shorts/'));
+  play.querySelector('.hint a').href = a.href;
+  frame.src = src;
+  dlg.close(); play.showModal();
+});
+play.querySelector('.close').onclick = () => play.close();
+play.onclick = e => { if (e.target === play) play.close(); };
+play.onclose = () => frame.src = 'about:blank'; // 닫으면 재생도 멈춤
 
 // 작업 표시줄: 지금 보고 있는 창 표시
 const tb = [...document.querySelectorAll('.tb__apps a')];

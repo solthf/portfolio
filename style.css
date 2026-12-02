@@ -225,6 +225,10 @@ dialog ul a:hover { background: var(--accent-soft); }
 dialog ul a:active { background: color-mix(in oklab, var(--accent-soft) 80%, var(--accent)); }
 dialog small { font-size: 0.8125rem; color: var(--muted); font-weight: 400; }
 dialog > img { width: 100%; max-height: 70svh; object-fit: contain; margin-top: 12px; border-radius: 12px; }
+/* 영상 플레이어 */
+#play iframe { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 12px; border: 0; border-radius: 12px; background: #000; }
+#play.tall iframe { width: auto; height: min(68svh, 640px); aspect-ratio: 9 / 16; margin-inline: auto; }
+#play .hint { margin: 10px 0 0; text-align: center; }
 /* 카드뉴스 넘겨 보기 */
 .deck { margin-top: 12px; }
 .deck__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 12px; background: var(--bg); scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -352,6 +356,8 @@ dialog > img { width: 100%; max-height: 70svh; object-fit: contain; margin-top: 
   dialog { width: min(560px, calc(100% - 48px)); margin: auto; padding: 28px; border-radius: 8px; border: 1px solid var(--line); box-shadow: var(--shadow-win); }
   dialog.wide { width: min(1000px, calc(100% - 48px)); }
   dialog.slides { width: min(640px, calc(100% - 48px)); }
+  #play { width: min(960px, calc(100% - 48px)); }
+  #play.tall { width: min(480px, calc(100% - 48px)); }
   dialog ul a { border-radius: 6px; }
   .close { top: 16px; right: 16px; border-radius: 6px; }
 }
